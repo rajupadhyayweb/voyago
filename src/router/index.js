@@ -5,6 +5,8 @@ import MainLayout from '../layouts/MainLayout.vue'
 
 import Home from '../pages/public/Home.vue'
 import Explore from '../pages/public/Explore.vue'
+import About from '../pages/public/About.vue'
+import Contact from '../pages/public/Contact.vue'
 import DestinationDetails from '../pages/public/DestinationDetails.vue'
 import Booking from '../pages/public/Booking.vue'
 
@@ -13,7 +15,6 @@ import Signup from '../pages/auth/Signup.vue'
 
 import Dashboard from '../pages/user/Dashboard.vue'
 import Profile from '../pages/user/Profile.vue'
-
 import MyBookings from '../pages/user/MyBookings.vue'
 
 const routes = [
@@ -23,9 +24,20 @@ const routes = [
     children: [
       { path: '', name: 'Home', component: Home },
       { path: 'explore', name: 'Explore', component: Explore },
-      { path: 'destinations/:id', name: 'DestinationDetails', component: DestinationDetails },
+      { path: 'about', name: 'About', component: About },
+      { path: 'contact', name: 'Contact', component: Contact },
+      {
+        path: 'destinations/:id',
+        name: 'DestinationDetails',
+        component: DestinationDetails
+      },
       { path: 'booking/:id', name: 'Booking', component: Booking }
     ]
+  },
+  {
+    path: '/packages',
+    name: 'Packages',
+    component: Explore
   },
   { path: '/login', name: 'Login', component: Login },
   { path: '/signup', name: 'Signup', component: Signup },
@@ -42,11 +54,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
-  path: '/my-bookings',
-  name: 'MyBookings',
-  component: MyBookings,
-  meta: { requiresAuth: true }
-}
+    path: '/my-bookings',
+    name: 'MyBookings',
+    component: MyBookings,
+    meta: { requiresAuth: true }
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
 const router = createRouter({
@@ -57,20 +70,29 @@ const router = createRouter({
   }
 })
 
-router.beforeEach((to, from, next) => {
-  const isLoggedIn =
-    localStorage.getItem('voyagoLoggedIn') === 'true'
+let isInitialNavigation = true
 
-  if (to.meta.requiresAuth && !isLoggedIn) {
-    next('/login')
-  } else if (
+router.beforeEach((to) => {
+  if (isInitialNavigation) {
+    isInitialNavigation = false
+
+    if (to.path !== '/') {
+      return '/'
+    }
+  }
+
+  const isLoggedIn = localStorage.getItem('voyagoLoggedIn') === 'true'
+
+  if (to.meta.requiresAuth && !isLoggedIn) return '/login'
+
+  if (
     (to.path === '/login' || to.path === '/signup') &&
     isLoggedIn
   ) {
-    next('/dashboard')
-  } else {
-    next()
+    return '/dashboard'
   }
+
+  return true
 })
 
 export default router
