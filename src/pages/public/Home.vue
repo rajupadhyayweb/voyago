@@ -30,7 +30,7 @@ const matchingDestinations = computed(() => {
 const featuredDestinations = computed(() => destinations.slice(0, 3))
 
 function handleScroll() {
-  isSearchSticky.value = window.scrollY > 0
+  isSearchSticky.value = window.scrollY >= 200
 }
 
 onMounted(() => {
